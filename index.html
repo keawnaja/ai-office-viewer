@@ -508,7 +508,7 @@ apply([...S.chat,{date,time,from:f,to:t,text:x}].slice(-40),tk,st2,S.studio)},46
 
 function setMode(){const m=$("#mode");m.textContent=S.mode==="live"?"Live":"Demo";m.className="pill tag "+S.mode;$("#sync").textContent=S.mode==="live"?`Synced ${bkk().time} Bangkok`:"Sample data";$("#openSet").textContent=S.mode==="live"?"Settings":"Connect repo"}
 async function liveStart(){clearInterval(S.timer);S.mode="live";S.first=true;S.seen.clear();S.files=null;S.openFile=null;Object.keys(A).forEach(k=>delete A[k]);S.team=DEF_TEAM;
-await loadLive();setMode();if(S.panel==="server")renderServer();S.timer=setInterval(()=>loadLive().then(setMode).catch(e=>{$("#sync").textContent=why(e)}),15000)}
+await loadLive();setMode();if(S.panel==="server")renderServer();S.timer=setInterval(()=>loadLive().then(setMode).catch(e=>{$("#sync").textContent=why(e)}),10000)}
 
 /* ---------- UI ---------- */
 const setMsg=t=>$("#setMsg").textContent=t;
