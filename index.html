@@ -162,7 +162,8 @@ const DEF_TEAM=[
 {id:"boss",name:"Boss",job:"You",color:"#ffcc4d"},
 {id:"duet",name:"Duet",job:"Manager",color:"#a78bfa"},
 {id:"claude-code",name:"Claude Code",job:"Builder",color:"#ff8a5c"},
-{id:"codex",name:"Codex",job:"Builder",color:"#3fe0a0"},
+{id:"codex",name:"Codex 1",job:"Builder",color:"#3fe0a0"},
+{id:"codex-2",name:"Codex 2",job:"Builder",color:"#c6f05a"},
 {id:"gemini",name:"Gemini",job:"Reviewer",color:"#5aa8ff"},
 {id:"studio",name:"Studio",job:"World machine on your Mac",color:"#3fe0d0"}];
 const COLS=[["todo","To do","#ff7a8a"],["doing","Doing","#ffcc4d"],["review","Review","#a78bfa"],["done","Done","#5ff0a8"]];
@@ -255,12 +256,12 @@ function openLibrary(k){const m={rules:{file:"AGENTS.md"},vault:{prefix:"docs/"}
 /* ---------- scene ---------- */
 const cv=$("#c"),cx=cv.getContext("2d");const W=288,H=192,K=4;
 const MC={x:140,y:38,r:30};
-const DESKS={duet:[76,90,44],"claude-code":[160,90,44],codex:[42,126,44],gemini:[194,126,44]};
+const DESKS={duet:[76,90,44],"claude-code":[160,90,44],codex:[42,126,44],"codex-2":[118,126,44],gemini:[194,126,44]};
 const SPOTS={board:[30,128],coffee:[252,92],entrance:[7,176],machine:[140,84]};
 const ODOOR=[275,136],SDOOR=[16,136];
 const SSPOTS={rules:[54,160],vault:[234,160],skills:[47,110],assets:[240,110],core:[144,164]};
 const SEATS=[[126,176],[140,176],[154,176]];
-const LOOK={duet:{hair:"#2b2440",skin:"#e8b48a",pants:"#262a3d",acc:"tie"},"claude-code":{hair:"#3b2a20",skin:"#f2c9a0",pants:"#2e3a52",acc:"hood"},codex:{hair:"#14302a",skin:"#c98d63",pants:"#33322e",acc:"cap"},gemini:{hair:"#1d2a4a",skin:"#f5d2ae",pants:"#3a2e4c",acc:"long"}};
+const LOOK={duet:{hair:"#2b2440",skin:"#e8b48a",pants:"#262a3d",acc:"tie"},"claude-code":{hair:"#3b2a20",skin:"#f2c9a0",pants:"#2e3a52",acc:"hood"},codex:{hair:"#14302a",skin:"#c98d63",pants:"#33322e",acc:"cap"},"codex-2":{hair:"#5a3a1a",skin:"#e0a878",pants:"#2a3328",acc:"none"},gemini:{hair:"#1d2a4a",skin:"#f5d2ae",pants:"#3a2e4c",acc:"long"}};
 const A={};let fx=[],machineSay=null,bossSay=null;S.view="office";
 const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h)};
 const shade=(h,f)=>{const n=parseInt(h.slice(1,7),16);return"#"+[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,"0")).join("")};
@@ -493,7 +494,7 @@ const DEMO_FILES={"AGENTS.md":"# AI office rule book\n\nEvery AI in this office 
 const DEMO_STUDIO={world:[{place:"Kingdom game",item:"Castle walls",note:"T-003"},{place:"Kingdom game",item:"Combat system",note:"T-005"},{place:"Kingdom game",item:"Shop UI",note:"testing"},{place:"Souls test place",item:"Soul gallery",note:""}],
 log:[{when:"12-13 09:40",who:"studio",action:"added",item:"Kingdom game > Castle walls",note:"from T-003"},{when:"12-13 10:55",who:"studio",action:"added",item:"Kingdom game > Combat system",note:"from T-005"},{when:"12-13 11:20",who:"codex",action:"edited",item:"Kingdom game > Shop prices",note:"cheaper starter sword"},{when:"12-13 11:42",who:"studio",action:"removed",item:"Kingdom game > Old test dummy",note:"not needed"}]};
 const DEMO_CHAT=[["duet","all","Morning plan is on the board. Shop for @codex, combat for @claude-code"],["codex","duet","Taking T-004, the shop system"],["claude-code","all","Reading docs/projects/T-005-combat.md before I start"],["gemini","claude-code","Watched the clip: sword swing clips through walls at 0:12"],["claude-code","gemini","Good catch, fixing the hitbox now"],["studio","all","Combat is in the world. Logged it in office/studio.md"],["duet","all","Updated the rule book: new Studio log rule in AGENTS.md"],["codex","claude-code","Review done: 2 small bugs, notes in docs/reviews"],["gemini","all","Checking skills/roblox-map-building before the map review"],["boss","all","Nice work team, shop next please"],["claude-code","studio","Hitbox fix is on branch t-005-combat, ready to install"],["claude-code","all","Hit my usage limit, napping until it resets"]];
-const DEMO_STATUS={boss:["idle","Watching the office"],duet:["working","Planning tomorrow"],"claude-code":["working","T-005 combat"],codex:["working","T-004 shop"],gemini:["idle","Waiting for clips"],studio:["working","Installing combat"]};
+const DEMO_STATUS={boss:["idle","Watching the office"],duet:["working","Planning tomorrow"],"claude-code":["working","T-005 combat"],codex:["working","T-004 shop"],"codex-2":["working","T-006 map props"],gemini:["idle","Waiting for clips"],studio:["working","Installing combat"]};
 let demoI=0;
 function demoStart(){clearInterval(S.timer);S.mode="demo";S.first=true;S.seen.clear();S.files=null;S.openFile=null;Object.keys(A).forEach(k=>delete A[k]);S.team=DEF_TEAM;
 const st={};const {date,time,full}=bkk();for(const [k,[s,n]] of Object.entries(DEMO_STATUS))st[k]={state:s,note:n,at:full};
