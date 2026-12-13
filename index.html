@@ -188,10 +188,12 @@ const enc=s=>{const b=new TextEncoder().encode(s);let r="";for(const x of b)r+=S
 const dec=s=>{const r=atob(s.replace(/\n/g,""));return new TextDecoder().decode(Uint8Array.from(r,c=>c.charCodeAt(0)))};
 const repoUrl=()=>`https://api.github.com/repos/${encodeURIComponent(S.cfg.owner)}/${encodeURIComponent(S.cfg.repo)}`;
 async function api(url,opt={}){const r=await fetch(url,{method:opt.method||"GET",cache:"no-store",headers:{Authorization:`Bearer ${S.cfg.token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok){const e=new Error("gh");e.status=r.status;throw e}return r.json()}
-const gh=(path,opt={})=>api(`${repoUrl()}/contents/${path.split("/").map(encodeURIComponent).join("/")}`+(opt.method?"":`?ref=${encodeURIComponent(S.cfg.branch||"main")}`),opt);
+const gh=(path,opt={})=>api(`${repoUrl()}/contents/${path.split("/").map(encodeURIComponent).join("/")}`+(opt.method?"":`?ref=${encodeURIComponent(S.headSha||S.cfg.branch||"main")}`),opt);
 const ghText=async p=>{const j=await gh(p);return dec(j.content||"")};
 const why=e=>e.status===401?"GitHub didn't accept that key. Check it's copied fully and not expired.":e.status===404?"Repo or file not found. Check the owner and repo names, and that the key has access to this repo.":e.status===403?"GitHub refused: the key may be missing a permission, or you hit GitHub's rate limit. Try again in a minute.":"Couldn't reach GitHub. Check your connection. (The preview copy on claude.ai can't connect to GitHub: use your GitHub Pages copy.)";
 
+async function headSha(){const j=await api(`${repoUrl()}/git/ref/heads/${encodeURIComponent(S.cfg.branch||"main")}`);return j.object&&j.object.sha}
+async function pollLive(){const sha=await headSha();if(sha&&sha===S.headSha)return false;S.headSha=sha;await loadLive();return true}
 async function loadLive(){
 const [team,status,tasks,studio,list]=await Promise.all([ghText("office/team.json").catch(()=>null),ghText("office/status.md").catch(()=>""),ghText("office/tasks.md").catch(()=>""),ghText("office/studio.md").catch(()=>""),gh("office/chat").catch(e=>{if(e.status===404)return[];throw e})]);
 if(team){try{const t=JSON.parse(team);if(Array.isArray(t)&&t.length)S.team=t.map(m=>({id:String(m.id).toLowerCase(),name:String(m.name||m.id),job:String(m.job||""),color:okColor(m.color)}))}catch(e){}}
@@ -508,7 +510,7 @@ apply([...S.chat,{date,time,from:f,to:t,text:x}].slice(-40),tk,st2,S.studio)},46
 
 function setMode(){const m=$("#mode");m.textContent=S.mode==="live"?"Live":"Demo";m.className="pill tag "+S.mode;$("#sync").textContent=S.mode==="live"?`Synced ${bkk().time} Bangkok`:"Sample data";$("#openSet").textContent=S.mode==="live"?"Settings":"Connect repo"}
 async function liveStart(){clearInterval(S.timer);S.mode="live";S.first=true;S.seen.clear();S.files=null;S.openFile=null;Object.keys(A).forEach(k=>delete A[k]);S.team=DEF_TEAM;
-await loadLive();setMode();if(S.panel==="server")renderServer();S.timer=setInterval(()=>loadLive().then(setMode).catch(e=>{$("#sync").textContent=why(e)}),10000)}
+S.headSha=await headSha().catch(()=>null);await loadLive();setMode();if(S.panel==="server")renderServer();S.timer=setInterval(()=>pollLive().then(ch=>{if(ch)setMode()}).catch(e=>{$("#sync").textContent=why(e)}),4000)}
 
 /* ---------- UI ---------- */
 const setMsg=t=>$("#setMsg").textContent=t;
@@ -518,7 +520,7 @@ if(!c.owner||!c.repo){setMsg("Enter the owner and repo first.");return}if(!c.tok
 setMsg("Connecting…");S.cfg=c;try{await liveStart();saveCfg(c);setMsg("Connected.");$("#setup").hidden=true}catch(e){setMsg(why(e));S.cfg=null;demoStart()}});
 $("#useDemo").addEventListener("click",()=>{S.cfg=null;demoStart();if(S.panel==="server")renderServer();setMsg("Showing the demo. Your saved key is kept.")});
 $("#forget").addEventListener("click",()=>{saveCfg(null);S.cfg=null;$("#fToken").value="";demoStart();setMsg("Key removed from this browser.")});
-$("#refresh").addEventListener("click",()=>{S.files=null;if(S.mode==="live")loadLive().then(()=>{setMode();if(S.panel==="server")renderServer()}).catch(e=>{$("#sync").textContent=why(e)});else{demoStart();if(S.panel==="server")renderServer()}});
+$("#refresh").addEventListener("click",()=>{S.files=null;if(S.mode==="live")headSha().catch(()=>null).then(h=>{S.headSha=h;return loadLive()}).then(()=>{setMode();if(S.panel==="server")renderServer()}).catch(e=>{$("#sync").textContent=why(e)});else{demoStart();if(S.panel==="server")renderServer()}});
 $("#compose").addEventListener("submit",async e=>{e.preventDefault();const text=$("#msg").value.replace(/\s+/g," ").trim().replace(/\|/g,"/");const to=$("#to").value;const out=$("#sendMsg");
 if(!text){out.textContent="Type a message first.";$("#msg").focus();return}
 if(S.mode==="demo"){const {date,time}=bkk();apply([...S.chat,{date,time,from:"boss",to,text}],S.tasks,S.status,S.studio);$("#msg").value="";out.textContent="Demo: this message only shows here. Connect your repo to send it to the team.";return}
